@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FLF PRO LEAGUE PROGRAM</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <!-- Phosphor Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Auto Updater Notification -->
+        <div id="notification" class="updater-notification hidden">
+            <p id="message"></p>
+            <button id="restart-button" class="btn-primary" style="display: none; padding: 0.4rem 0.8rem; font-size: 0.8rem;">
+                Reiniciar Servidor
+            </button>
+        </div>
+
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="logo" style="font-size: 1.2rem; letter-spacing: 0;">
+                <h2>FLF <span>PRO LEAGUE</span></h2>
+            </div>
+            <nav>
+                <ul>
+                    <li class="active" data-target="dashboard">
+                        <i class="ph ph-squares-four"></i> Dashboard
+                    </li>
+                    <li data-target="add-player">
+                        <i class="ph ph-user-plus"></i> Gestionar Roster
+                    </li>
+                    <li data-target="tactical-board">
+                        <i class="ph ph-strategy"></i> Pizarra Táctica
+                    </li>
+                    <li data-target="team-scrims">
+                        <i class="ph ph-sword"></i> Historial Scrims
+                    </li>
+                </ul>
+            </nav>
+            <div class="sidebar-footer">
+                <div class="user-profile" style="margin-bottom: 1rem;">
+                    <img src="https://ui-avatars.com/api/?name=Head+Coach&background=0284c7&color=fff" alt="Coach Profile">
+                    <div class="user-info">
+                        <span class="u-name">Head Coach</span>
+                        <span class="u-role">Admin</span>
+                    </div>
+                </div>
+                <div class="theme-selector">
+                    <label for="app-theme" style="font-size: 0.7rem; text-transform: uppercase; color: var(--text-muted); display: block; margin-bottom: 0.4rem; font-weight: 500;">Estilo Visual</label>
+                    <select id="app-theme" style="width: 100%; background: var(--bg-panel); color: var(--text-main); border: 1px solid var(--border-color); padding: 0.4rem; border-radius: 4px; outline: none; font-size: 0.8rem; cursor: pointer;">
+                        <option value="saas">SaaS (Oscuro Puro)</option>
+                        <option value="glass">Translúcido (Glass)</option>
+                        <option value="excel">Clásico (Verde)</option>
+                    </select>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Dashboard Section -->
+            <section id="dashboard" class="content-section active">
+                <header class="section-header">
+                    <div>
+                        <h1>Roster General</h1>
+                        <p class="subtitle">Visión global del rendimiento del equipo</p>
+                    </div>
+                    
+                    <div class="global-actions">
+                        <button class="btn-primary" onclick="document.querySelector('[data-target=\'add-player\']').click()">
+                            <i class="ph ph-plus"></i> Nuevo Jugador
+                        </button>
+                    </div>
+                </header>
+                <!-- Team Macro Stats -->
+                <div class="stats-container">
+                    <div class="stat-card">
+                        <div class="s-icon"><i class="ph ph-users"></i></div>
+                        <div class="s-data">
+                            <h3>Total Jugadores</h3>
+                            <p id="total-players">0</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="s-icon"><i class="ph ph-crosshair"></i></div>
+                        <div class="s-data">
+                            <h3>Avg. Equipo K/D</h3>
+                            <p id="team-kd">0.00</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="s-icon"><i class="ph ph-trophy"></i></div>
+                        <div class="s-data">
+                            <h3>Avg. Win Rate</h3>
+                            <p id="team-wr">0%</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Filters & Search -->
+                <div class="tools-bar excel-toolbar">
+                    <div class="search-box">
+                        <i class="ph ph-magnifying-glass"></i>
+                        <input type="text" id="search-input" placeholder="Buscar ID, Nickname...">
+                    </div>
+                    <div class="filter-box">
+                        <i class="ph ph-funnel"></i>
+                        <select id="role-filter">
+                            <option value="all">Rol: Todos</option>
+                            <option value="IGL">IGL</option>
+                            <option value="Fragger">Fragger / Entry</option>
+                            <option value="Support">Support</option>
+                            <option value="Sniper">Sniper / AWP</option>
+                            <option value="Flex">Flex</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Enterprise Data Table -->
+                <div class="table-container">
+                    <table class="data-table" id="roster-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Jugador</th>
+                                <th>Rol</th>
+                                <th class="num-col">K/D</th>
+                                <th class="num-col">Avg DMG</th>
+                                <th class="num-col">HS %</th>
+                                <th class="num-col">Win %</th>
+                                <th class="num-col">Impacto</th>
+                                <th>Último Training</th>
+                                <th>Acción</th>
+                            </tr>
+                        </thead>
+                        <tbody id="players-list-tbody">
+                            <!-- Rows generated by JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Add/Edit Player Form Section -->
+            <section id="add-player" class="content-section">
+                <header class="section-header">
+                    <div>
+                        <h1>Ficha del Jugador</h1>
+                        <p class="subtitle">Registra o actualiza la información del talento</p>
+                    </div>
+                </header>
+
+                <div class="form-container glass-panel">
+                    <!-- Form Tabs Navigation -->
+                    <div class="form-tabs">
+                        <button class="tab-btn active" data-tab="tab-basica"><i class="ph ph-identification-card"></i> Básica</button>
+                        <button class="tab-btn" data-tab="tab-stats"><i class="ph ph-chart-line-up"></i> Hard Stats</button>
+                        <button class="tab-btn" data-tab="tab-pro"><i class="ph ph-star"></i> Evaluación PRO</button>
+                        <button class="tab-btn" data-tab="tab-feedback"><i class="ph ph-clipboard-text"></i> Análisis & Feedback</button>
+                        <button class="tab-btn" data-tab="tab-training"><i class="ph ph-barbell"></i> Entrenamientos</button>
+                        <button class="tab-btn" data-tab="tab-scrimsvod"><i class="ph ph-video-camera"></i> Scrims & VODs</button>
+                    </div>
+
+                    <form id="player-form">
+                        <!-- TAB 1: BÁSICA -->
+                        <div class="form-tab-content active" id="tab-basica">
+                            <h3 class="section-title">Información Principal</h3>
+                            <div class="form-grid">
+                                <div class="form-group">
+                                    <label for="playerId">ID del Jugador</label>
+                                    <input type="text" id="playerId" required placeholder="Ej. PLY-001">
+                                </div>
+                                <div class="form-group">
+                                    <label for="nickname">Nickname / Competitivo</label>
+                                    <input type="text" id="nickname" required placeholder="Ej. Faker">
+                                </div>
+                                <div class="form-group">
+                                    <label for="age">Edad</label>
+                                    <input type="number" id="age" required min="10" max="99" placeholder="18">
+                                </div>
+                                <div class="form-group">
+                                    <label for="country">País / Región</label>
+                                    <input type="text" id="country" required placeholder="Ej. LATAM Sur">
+                                </div>
+                                <div class="form-group">
+                                    <label for="role">Rol Principal</label>
+                                    <select id="role" required>
+                                        <option value="" disabled selected>Selecciona rol</option>
+                                        <option value="IGL">IGL</option>
+                                        <option value="Fragger">Fragger / Entry</option>
+                                        <option value="Support">Support</option>
+                                        <option value="Sniper">Sniper / AWP</option>
+                                        <option value="Flex">Flex</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="team">Equipo Actual</label>
+                                    <input type="text" id="team" required placeholder="N/A si Agente Libre">
+                                </div>
+                            </div>
+                            
+                            <h3 class="section-title">Setup & Hardware</h3>
+                            <div class="form-grid">
+                                <div class="form-group">
+                                    <label for="device">Dispositivo</label>
+                                    <input type="text" id="device" required placeholder="Ej. PC, S25 Ultra...">
+                                </div>
+                                <div class="form-group">
+                                    <label for="sensitivity">Sensibilidad</label>
+                                    <input type="text" id="sensitivity" required placeholder="Ej. 0.314 en 800 DPI">
+                                </div>
+                                <div class="form-group">
+                                    <label for="dpi_hud">DPI / Config HUD</label>
+                                    <input type="text" id="dpi_hud" required placeholder="Ej. 800 DPI / HUD 4 dedos">
+                                </div>
+                                <div class="form-group">
+                                    <label for="hours">Horas de Juego al Día</label>
+                                    <input type="number" id="hours" required min="1" max="24" placeholder="Ej. 6">
+                                </div>
+                            </div>
+                            
+                            <div class="form-group full-width" style="margin-top:1.5rem;">
+                                <label for="experience">Experiencia Competitiva</label>
+                                <textarea id="experience" rows="2" required placeholder="Torneos jugados, ligas previas..."></textarea>
+                            </div>
+                        </div>
+
+                        <!-- TAB 2: STATS -->
+                        <div class="form-tab-content" id="tab-stats">
+                            <div class="stats-grouped-panels">
+                                <div class="stats-panel">
+                                    <h4><i class="ph ph-crosshair"></i> Combate</h4>
+                                    <div class="form-group">
+                                        <label for="avg_kills">Kills / Partida</label>
+                                        <input type="number" step="0.01" id="avg_kills" placeholder="0.0">
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="avg_damage">Damage Promedio</label>
+                                        <input type="number" step="0.1" id="avg_damage" placeholder="0.0">
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="kd_ratio">K/D Ratio</label>
+                                        <input type="number" step="0.01" id="kd_ratio" placeholder="1.00">
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="headshot_pct">Headshot %</label>
+                                        <input type="number" step="0.1" id="headshot_pct" placeholder="0.0">
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="accuracy_pct">Accuracy %</label>
+                                        <input type="number" step="0.1" id="accuracy_pct" placeholder="0.0">
+                                    </div>
+                                </div>
+                                
+                                <div class="stats-panel">
+                                    <h4><i class="ph ph-shield-check"></i> Supervivencia & Utilidad</h4>
+                                    <div class="form-group">
+                                        <label for="survival_time">Tiempo Supervivencia</label>
+                                        <input type="text" id="survival_time" placeholder="Ej. 14:30">
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="avg_position">Posición Promedio</label>
+                                        <input type="number" step="0.1" id="avg_position" placeholder="4.5">
+                                    </div>
+                                    <div class="form-group grid-2" style="grid-column: span 2;">
+                                        <div>
+                                            <label>Win Rate (%) <i class="ph ph-trophy"></i></label>
+                                            <input type="number" id="win_rate" class="form-input" placeholder="ej. 12" max="100">
+                                        </div>
+                                    </div>
+                                    <div class="form-group mt-divider" style="grid-column: span 2;">
+                                        <label for="good_nades">Utilidad Útil/Partida</label>
+                                        <input type="number" step="0.1" id="good_nades" placeholder="4.2">
+                                    </div>
+                                    <div class="form-group" style="grid-column: span 2;">
+                                        <label for="team_support">Apoyo al Equipo (1-10)</label>
+                                        <input type="number" step="0.1" id="team_support" min="1" max="10" placeholder="8">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- TAB PRO EVALUATION -->
+                        <div class="form-tab-content" id="tab-pro">
+                            <h3 class="section-title">Calificaciones del Coach</h3>
+                            <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 1.5rem;">
+                                <i class="ph ph-info"></i> Califica las "Soft Skills" del jugador del 0 al 100. Estos valores se combinan con las Hard Stats para calcular su <strong>Player Rating</strong> global automáticamente en el Dashboard.
+                            </p>
+                            <div class="form-grid">
+                                <div class="form-group">
+                                    <label for="p-rot">Rotaciones <i class="ph ph-arrows-merge"></i></label>
+                                    <input type="number" id="p-rot" class="form-input" placeholder="0 - 100" min="0" max="100" value="50">
+                                </div>
+                                <div class="form-group">
+                                    <label for="p-dec">Toma de Decisiones <i class="ph ph-brain"></i></label>
+                                    <input type="number" id="p-dec" class="form-input" placeholder="0 - 100" min="0" max="100" value="50">
+                                </div>
+                                <div class="form-group">
+                                    <label for="p-comms">Comunicación (Calls) <i class="ph ph-megaphone"></i></label>
+                                    <input type="number" id="p-comms" class="form-input" placeholder="0 - 100" min="0" max="100" value="50">
+                                </div>
+                                <div class="form-group">
+                                    <label for="p-clutch">Impacto / Clutch <i class="ph ph-star"></i></label>
+                                    <input type="number" id="p-clutch" class="form-input" placeholder="0 - 100" min="0" max="100" value="50">
+                                </div>
+                                <div class="form-group">
+                                    <label for="p-disc">Disciplina y Actitud <i class="ph ph-shield-check"></i></label>
+                                    <input type="number" id="p-disc" class="form-input" placeholder="0 - 100" min="0" max="100" value="50">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- TAB 3: FEEDBACK -->
+                        <div class="form-tab-content" id="tab-feedback">
+                            <h3 class="section-title">Errores Frecuentes (Micro/Macro)</h3>
+                            <div class="form-grid">
+                                <div class="form-group">
+                                    <label for="error_mechanics">Mecánicos</label>
+                                    <input type="text" id="error_mechanics" placeholder="Falla spray...">
+                                </div>
+                                <div class="form-group">
+                                    <label for="error_positioning">Posicionamiento</label>
+                                    <input type="text" id="error_positioning" placeholder="Se expone...">
+                                </div>
+                                <div class="form-group">
+                                    <label for="error_communication">Comunicación</label>
+                                    <input type="text" id="error_communication" placeholder="No da info...">
+                                </div>
+                                <div class="form-group">
+                                    <label for="error_rotation">Rotación</label>
+                                    <input type="text" id="error_rotation" placeholder="Rota tarde...">
+                                </div>
+                                <div class="form-group full-width">
+                                    <label for="error_timing">Timing</label>
+                                    <input type="text" id="error_timing" placeholder="Entra tarde...">
+                                </div>
+                            </div>
+
+                            <h3 class="section-title mt-2">Retroalimentación del Coach</h3>
+                            <div class="form-group full-width mt-0">
+                                <label for="feedback_strengths">Fortalezas</label>
+                                <textarea id="feedback_strengths" rows="2" placeholder="Qué hace excelente..."></textarea>
+                            </div>
+                            <div class="form-group full-width">
+                                <label for="feedback_weaknesses">Debilidades</label>
+                                <textarea id="feedback_weaknesses" rows="2" placeholder="Qué flaquea..."></textarea>
+                            </div>
+                            <div class="form-group full-width">
+                                <label for="feedback_improvements">Plan de Mejora (Next Steps)</label>
+                                <textarea id="feedback_improvements" rows="2" placeholder="Tareas a cumplir..."></textarea>
+                            </div>
+                        </div>
+
+                        <!-- TAB 4: ENTRENAMIENTOS -->
+                        <div class="form-tab-content" id="tab-training">
+                            <h3 class="section-title">Bitácora de Práctica</h3>
+                            <div class="form-grid">
+                                <div class="form-group">
+                                    <label for="training_type">Enfoque de la Sesión</label>
+                                    <select id="training_type">
+                                        <option value="" selected>Seleccionar...</option>
+                                        <option value="Aim training">Aim training</option>
+                                        <option value="Control de recoil">Control de recoil</option>
+                                        <option value="Rotaciones / Rutas">Rotaciones en mapa</option>
+                                        <option value="Toma de decisiones">Toma de decisiones</option>
+                                        <option value="Comunicación">Comunicación de equipo</option>
+                                        <option value="Otro">Otro</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="training_exercise">Nombre de Rutina</label>
+                                    <input type="text" id="training_exercise" placeholder="Ej. Gridshot Ultimate">
+                                </div>
+                                <div class="form-group">
+                                    <label for="training_duration">Minutos dedicados</label>
+                                    <input type="number" id="training_duration" placeholder="30">
+                                </div>
+                                <div class="form-group">
+                                    <label for="training_difficulty">Nivel de Exigencia (1-10)</label>
+                                    <input type="number" id="training_difficulty" min="1" max="10" placeholder="7">
+                                </div>
+                                <div class="form-group full-width">
+                                    <label for="training_result">Conclusión de Práctica / Puntaje</label>
+                                    <textarea id="training_result" rows="2" placeholder="Récords rotos, sensaciones..."></textarea>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- TAB 5: SCRIMS & VODS -->
+                        <div class="form-tab-content" id="tab-scrimsvod">
+                            <div class="stats-grouped-panels" style="grid-template-columns: 1fr;">
+                                <div class="stats-panel">
+                                    <h4><i class="ph ph-sword"></i> Última Scrim de Equipo</h4>
+                                    <div class="form-grid">
+                                        <div class="form-group">
+                                            <label for="scrim_rival">Rival</label>
+                                            <input type="text" id="scrim_rival" placeholder="Team X">
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="scrim_map">Mapa</label>
+                                            <input type="text" id="scrim_map" placeholder="Ascent">
+                                        </div>
+                                        <div class="form-group full-width">
+                                            <label for="scrim_result">Score Final</label>
+                                            <input type="text" id="scrim_result" placeholder="Victoria 13-11">
+                                        </div>
+                                        <div class="form-group full-width">
+                                            <label for="scrim_macro_errors">Errores Macro detectados</label>
+                                            <input type="text" id="scrim_macro_errors" placeholder="Rotaciones lentas en mid...">
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="scrim_our_strategy">Nuestra Estrategia</label>
+                                            <textarea id="scrim_our_strategy" rows="2"></textarea>
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="scrim_rival_strategy">Respuesta Rival</label>
+                                            <textarea id="scrim_rival_strategy" rows="2"></textarea>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="stats-panel" style="margin-top: 1.5rem;">
+                                    <h4><i class="ph ph-video-camera"></i> VOD Review Individual</h4>
+                                    <div class="form-grid">
+                                        <div class="form-group">
+                                            <label for="vod_link">URL del Clip (YouTube / Twitch)</label>
+                                            <input type="url" id="vod_link" placeholder="https://...">
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="vod_timestamp">Timestamp del error</label>
+                                            <input type="text" id="vod_timestamp" placeholder="Ej. 14:02">
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="vod_error_type">Clasificación del Error</label>
+                                            <select id="vod_error_type">
+                                                <option value="" selected>Seleccionar...</option>
+                                                <option value="Mecánico">Mecánico</option>
+                                                <option value="Posicionamiento">Posicionamiento</option>
+                                                <option value="Toma de Decisiones">Toma de Decisiones</option>
+                                                <option value="Comunicación">Comunicación</option>
+                                                <option value="Utilidad">Mal uso de Utilidad</option>
+                                            </select>
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="vod_comment">Punteo Rápido</label>
+                                            <input type="text" id="vod_comment" placeholder="Se abre a un ángulo de 50/50...">
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Form Actions ALWAYS VISIBLE -->
+                        <div class="form-actions-fixed">
+                            <span id="form-progress-text" style="color:var(--text-muted); font-size:0.9rem;">Paso 1 de 5</span>
+                            <div class="btns">
+                                <button type="button" class="btn-secondary" id="btn-prev-tab" style="display:none;"><i class="ph ph-arrow-left"></i> Atrás</button>
+                                <button type="button" class="btn-primary" id="btn-next-tab">Siguiente <i class="ph ph-arrow-right"></i></button>
+                                <button type="submit" class="btn-primary" id="btn-submit-form" style="display:none;"><i class="ph ph-check-circle"></i> Guardar Ficha</button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </section>
+
+            <!-- TACTICAL BOARD SECTION -->
+            <section id="tactical-board" class="content-section">
+                <header class="section-header">
+                    <div>
+                        <h1>Pizarra Táctica</h1>
+                        <p class="subtitle">Sube un mapa, traza rutas y planifica estrategias.</p>
+                    </div>
+                    <div class="global-actions" style="display: flex; gap: 0.5rem; align-items: center;">
+                        <span id="coordDisplay" style="color: var(--primary); font-family: monospace; font-size: 0.85rem; padding-right: 1rem; border-right: 1px solid var(--border-color);">X: 0, Y: 0</span>
+                        <input type="file" id="json-upload" accept=".json" style="display:none;">
+                        <label for="json-upload" class="btn-secondary" style="cursor:pointer;" title="Cargar Estrategia JSON">
+                            <i class="ph ph-upload-simple"></i> Cargar JSON
+                        </label>
+                        <button class="btn-secondary" id="save-json-btn" title="Guardar Estrategia JSON">
+                            <i class="ph ph-floppy-disk"></i> Guardar JSON
+                        </button>
+                        <button class="btn-primary" id="save-board-btn" title="Descargar como Imagen (PNG)">
+                            <i class="ph ph-download-simple"></i> Exportar PNG
+                        </button>
+                    </div>
+                </header>
+
+                <!-- Drawing Workspace -->
+                <div class="tactics-workspace">
+                    <!-- Tools Sidebar -->
+                    <div class="tactics-tools glass-panel" style="overflow-y: auto;">
+                        
+                        <div class="tool-group">
+                            <span class="tool-lbl">Mapa Base</span>
+                            <select id="map-selector" style="width: 100%; background: rgba(0,0,0,0.3); color: white; border: 1px solid var(--border-color); padding: 0.5rem; border-radius: 6px; margin-bottom: 0.5rem;">
+                                <option value="">(Pizarra Vacía)</option>
+                                <option value="https://progameguides.com/wp-content/uploads/2021/08/Garena-Free-Fire-Bermuda-Map.jpg">Bermuda (Free Fire)</option>
+                                <option value="https://progameguides.com/wp-content/uploads/2021/08/Garena-Free-Fire-Purgatory-Map.jpg">Purgatorio (Free Fire)</option>
+                                <option value="https://progameguides.com/wp-content/uploads/2021/08/Garena-Free-Fire-Kalahari-Map.jpg">Kalahari (Free Fire)</option>
+                                <option value="custom">Subir imagen propia...</option>
+                            </select>
+                            <label for="map-upload" class="btn-secondary" id="custom-map-btn" style="display:none; justify-content:center; cursor:pointer;">
+                                <i class="ph ph-upload-simple"></i> Examinar PC...
+                            </label>
+                            <input type="file" id="map-upload" accept="image/*" style="display:none;">
+                        </div>
+
+                        <div class="tool-group">
+                            <span class="tool-lbl">Herramientas Base</span>
+                            <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 0.5rem;">
+                                <button class="tool-btn active" data-tool="brush" title="Pincel Libre"><i class="ph ph-paint-brush-broad"></i></button>
+                                <button class="tool-btn" data-tool="line" title="Línea Recta"><i class="ph ph-line-segment"></i></button>
+                                <button class="tool-btn" data-tool="arrow" title="Flecha de Ruta"><i class="ph ph-arrow-up-right"></i></button>
+                                <button class="tool-btn" data-tool="rect" title="Zonas Rectangulares"><i class="ph ph-square"></i></button>
+                                <button class="tool-btn" data-tool="circle" title="Zona / Círculo"><i class="ph ph-circle"></i></button>
+                                <button class="tool-btn" data-tool="text" title="Añadir Texto"><i class="ph ph-text-t"></i></button>
+                                <button class="tool-btn" data-tool="eraser" title="Goma de Borrar"><i class="ph ph-eraser"></i></button>
+                                <button class="tool-btn" id="undo-btn" title="Deshacer (Ctrl+Z)" style="grid-column: span 2;"><i class="ph ph-arrow-u-up-left"></i> Deshacer</button>
+                            </div>
+                        </div>
+
+                        <div class="tool-group">
+                            <span class="tool-lbl">Entidades y Táctica</span>
+                            <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.5rem;">
+                                <button class="tool-btn stamp-btn" data-tool="stamp" data-stamp="P1" title="Jugador 1" style="font-weight: bold; font-size: 1rem;">1</button>
+                                <button class="tool-btn stamp-btn" data-tool="stamp" data-stamp="P2" title="Jugador 2" style="font-weight: bold; font-size: 1rem;">2</button>
+                                <button class="tool-btn stamp-btn" data-tool="stamp" data-stamp="P3" title="Jugador 3" style="font-weight: bold; font-size: 1rem;">3</button>
+                                <button class="tool-btn stamp-btn" data-tool="stamp" data-stamp="P4" title="Jugador 4" style="font-weight: bold; font-size: 1rem;">4</button>
+                                <button class="tool-btn stamp-btn" data-tool="stamp" data-stamp="Enemy" title="Enemigo"><i class="ph ph-skull"></i></button>
+                                <button class="tool-btn stamp-btn" data-tool="stamp" data-stamp="Sniper" title="Francotirador"><i class="ph ph-crosshair"></i></button>
+                                <button class="tool-btn stamp-btn" data-tool="stamp" data-stamp="Vehicle" title="Vehículo"><i class="ph ph-car"></i></button>
+                                <button class="tool-btn stamp-btn" data-tool="stamp" data-stamp="Loot" title="Loot / Caja"><i class="ph ph-package"></i></button>
+                                <button class="tool-btn stamp-btn" data-tool="stamp" data-stamp="Drop" title="Airdrop"><i class="ph ph-parachute"></i></button>
+                                <button class="tool-btn stamp-btn" data-tool="stamp" data-stamp="Tower" title="Torre / Altura"><i class="ph ph-buildings"></i></button>
+                                <button class="tool-btn stamp-btn" data-tool="stamp" data-stamp="Gnade" title="Granada/Daño"><i class="ph ph-bomb"></i></button>
+                                <button class="tool-btn stamp-btn" data-tool="stamp" data-stamp="Flash" title="Cegadora"><i class="ph ph-lightning"></i></button>
+                                <button class="tool-btn stamp-btn" data-tool="stamp" data-stamp="Smoke" title="Humo"><i class="ph ph-cloud"></i></button>
+                            </div>
+                        </div>
+
+                        <div class="tool-group">
+                            <span class="tool-lbl">Colores</span>
+                            <div class="color-palette">
+                                <button class="color-btn active" data-color="#ef4444" style="background:#ef4444;" title="Rival (Rojo)"></button>
+                                <button class="color-btn" data-color="#10b981" style="background:#10b981;" title="Aliado (Verde)"></button>
+                                <button class="color-btn" data-color="#0ea5e9" style="background:#0ea5e9;" title="Rotación (Azul)"></button>
+                                <button class="color-btn" data-color="#f59e0b" style="background:#f59e0b;" title="Utilidad (Naranja)"></button>
+                                <button class="color-btn" data-color="#a855f7" style="background:#a855f7;" title="Especial (Morado)"></button>
+                                <button class="color-btn" data-color="#f8fafc" style="background:#f8fafc;" title="Defecto (Blanco)"></button>
+                            </div>
+                        </div>
+
+                        <div class="tool-group">
+                            <span class="tool-lbl">Grosor de Línea</span>
+                            <input type="range" id="stroke-width" min="2" max="15" value="4" class="slider">
+                        </div>
+
+                        <div class="tool-group" style="margin-top: auto;">
+                            <button class="btn-secondary btn-full" id="clear-board-btn">
+                                <i class="ph ph-trash"></i> Limpiar Pizarra
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Canvas Area -->
+                    <div class="canvas-wrapper glass-panel" id="canvas-wrapper">
+                        <div class="canvas-placeholder" id="canvas-placeholder">
+                            <i class="ph ph-image"></i>
+                            <p>Sube una imagen de un minimapa para empezar a dibujar.</p>
+                        </div>
+                        <img id="board-bg" src="" alt="Fondo de Mapa" style="display:none;">
+                        <canvas id="tactical-canvas"></canvas>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- TEAM ANALYTICS & SCRIMS SECTION -->
+            <section id="team-scrims" class="content-section">
+                 <header class="section-header">
+                    <div>
+                        <h1>Team Analytics & Scouting</h1>
+                        <p class="subtitle">Análisis Macro, Rotaciones y Base de Datos de Rivales</p>
+                    </div>
+                </header>
+
+                <div class="scrims-layout" style="display: grid; grid-template-columns: 1fr 2fr; gap: 2rem;">
+                    <!-- Left Col: Form -->
+                    <div class="glass-panel form-container">
+                        <h3 class="section-title">Registrar Partida (Scrim)</h3>
+                        <form id="team-scrim-form">
+                            <div class="form-grid">
+                                <div class="form-group">
+                                    <label>Fecha</label>
+                                    <input type="date" id="t-scrim-date" required>
+                                </div>
+                                <div class="form-group">
+                                    <label>Mapa</label>
+                                    <select id="t-scrim-map" required>
+                                        <option value="Bermuda">Bermuda</option>
+                                        <option value="Purgatorio">Purgatorio</option>
+                                        <option value="Kalahari">Kalahari</option>
+                                        <option value="Alpes">Alpes</option>
+                                        <option value="Nexterra">Nexterra</option>
+                                    </select>
+                                </div>
+                                <div class="form-group full-width">
+                                    <label>Equipo Rival (Enfrentamiento principal)</label>
+                                    <input type="text" id="t-scrim-rival" placeholder="Ej. LOUD" required>
+                                </div>
+                                <div class="form-group">
+                                    <label>Posición Final (Top)</label>
+                                    <input type="number" id="t-scrim-placement" min="1" max="50" placeholder="Ej. 1" required>
+                                </div>
+                                <div class="form-group">
+                                    <label>Kills del Equipo</label>
+                                    <input type="number" id="t-scrim-kills" min="0" placeholder="Ej. 12" required>
+                                </div>
+                                <div class="form-group full-width">
+                                    <label>Tiempo Rotación Zona 1 (Ej. 1:45)</label>
+                                    <input type="text" id="t-scrim-rot-time" placeholder="1:45">
+                                </div>
+                                <div class="form-group" style="grid-column: span 2;">
+                                    <label style="margin-bottom: 0.5rem; display: block;">Third Parties (Peleas secundarias)</label>
+                                    <div style="display: flex; gap: 1rem;">
+                                        <input type="number" id="t-scrim-tp-success" placeholder="Éxitos" min="0" style="flex: 1;">
+                                        <input type="number" id="t-scrim-tp-attempts" placeholder="Intentos" min="0" style="flex: 1;">
+                                    </div>
+                                </div>
+                                <div class="form-group full-width" style="margin-top: 1rem;">
+                                    <button type="submit" class="btn-primary" style="width: 100%; justify-content: center;"><i class="ph ph-plus"></i> Guardar Partida</button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+
+                    <!-- Right Col: Dashboards Analytics -->
+                    <div class="analytics-dashboards">
+                        <!-- KPI Row -->
+                        <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-bottom: 2rem;">
+                            <div class="stat-card">
+                                <div class="s-icon" style="background: rgba(16, 185, 129, 0.2); color: #10b981;"><i class="ph ph-trend-up"></i></div>
+                                <div class="s-data">
+                                    <h3 style="font-size: 0.8rem;">Momentum (Últimas 5)</h3>
+                                    <p id="team-momentum">--</p>
+                                </div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="s-icon" style="background: rgba(245, 158, 11, 0.2); color: #f59e0b;"><i class="ph ph-clock-countdown"></i></div>
+                                <div class="s-data">
+                                    <h3 style="font-size: 0.8rem;">Avg. Rotación (Z1)</h3>
+                                    <p id="team-avg-rot">--</p>
+                                </div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="s-icon" style="background: rgba(168, 85, 247, 0.2); color: #a855f7;"><i class="ph ph-crosshair"></i></div>
+                                <div class="s-data">
+                                    <h3 style="font-size: 0.8rem;">Éxito Third Party</h3>
+                                    <p id="team-tp-rate">--%</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- BBDD Rivales & Historial -->
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem;">
+                            <!-- Historial Reciente -->
+                            <div class="glass-panel" style="padding: 1.5rem;">
+                                <h3 class="section-title" style="font-size: 1.1rem; margin-bottom: 1rem; margin-top: 0;"><i class="ph ph-list-numbers"></i> Últimas Partidas</h3>
+                                <div class="table-container" style="max-height: 250px; overflow-y: auto; background: transparent;">
+                                    <table class="data-table" style="font-size: 0.85rem; margin: 0;">
+                                        <thead>
+                                            <tr>
+                                                <th>Fecha</th>
+                                                <th>Mapa</th>
+                                                <th>Top</th>
+                                                <th>Kills</th>
+                                                <th></th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="team-scrims-list">
+                                            <tr><td colspan="5" style="text-align:center; color: var(--text-muted);">Sin datos registrados.</td></tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+
+                            <!-- Scouting Rivales -->
+                            <div class="glass-panel" style="padding: 1.5rem;">
+                                <h3 class="section-title" style="font-size: 1.1rem; margin-bottom: 1rem; margin-top: 0;"><i class="ph ph-magnifying-glass"></i> Top Rivales</h3>
+                                <div id="rivals-scouting-list" style="display: flex; flex-direction: column; gap: 0.8rem; max-height: 250px; overflow-y: auto;">
+                                    <div style="text-align:center; color: var(--text-muted); font-size: 0.9rem;">Sin datos de rivales.</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- PLAYER DOSSIER MODAL -->
+    <div class="modal-overlay" id="player-modal">
+        <div class="modal-container">
+            <button class="modal-close" id="close-modal"><i class="ph ph-x"></i></button>
+            <div class="modal-content" id="modal-content-area">
+                <!-- Injected via JS -->
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
